@@ -1,5 +1,8 @@
 name: WinGet repository catalogue
-description: Generate a searchable static catalogue from a checked-out WinGet manifest collection
+description: Generate a searchable static catalogue for independent WinGet manifest repositories.
+branding:
+  icon: package
+  color: purple
 inputs:
   source:
     description: Manifest directory relative to workspace

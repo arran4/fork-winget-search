@@ -68,7 +68,7 @@ jobs:
           TAG: ${{ inputs.release }}
         run: |
           set -euo pipefail
-          tag="${TAG:-v0.1.0}"
+          tag="${TAG:-v0.1.1}"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
           git fetch origin master --tags

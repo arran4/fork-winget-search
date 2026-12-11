@@ -49,7 +49,7 @@ jobs:
       - uses: actions/deploy-pages@v5
 ~~~
 
-Use @latest once the first verified release is published, or pin a numbered release for reproducibility. Python 3.11 and the declared dependencies are installed in an isolated environment. No manifests or installer scripts are executed.
+Use `@latest` to follow the verified stable release, or pin `@v0.1.1` for reproducibility. Python 3.11 and the declared dependencies are installed in an isolated environment. No manifests or installer scripts are executed.
 
 ## Inputs
 
@@ -63,7 +63,7 @@ Use @latest once the first verified release is published, or pin a numbered rele
 
 An independent manifest repository is not a registered WinGet source. Clone the repository, enable LocalManifestFiles in elevated PowerShell, and install using the package's local manifest directory. The catalogue provides the appropriate commands.
 
-Example consumer: [arran4/winget-pkgs](https://github.com/arran4/winget-pkgs) · [catalogue after deployment](https://arran4.github.io/winget-pkgs/).
+Example consumer: [arran4/winget-pkgs](https://github.com/arran4/winget-pkgs) · [live catalogue](https://arran4.github.io/winget-pkgs/).
 
 ## Development and credits
 
