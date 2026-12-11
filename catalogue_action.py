@@ -96,7 +96,7 @@ def generate(root, out, repository, ref, base):
         data = Path(temporary) / "packages.json"
         data.write_text(dump(catalog), encoding="utf-8")
         build_site(SOURCE, out, data, base, allow_empty=True)
-    for name in ("index.html", "agent-access.html", "llms.txt"):
+    for name in ("index.html", "agent-access.html", "404.html", "llms.txt"):
         p = out / name
         s = p.read_text(encoding="utf-8")
         s = s.replace("microsoft/winget-pkgs", repository).replace(
@@ -114,7 +114,10 @@ def generate(root, out, repository, ref, base):
             rows = "".join(f'<li><a href="{e(p["page"])}">{e(p["name"] or p["id"])}</a> — {e(p["version"])}<br><code>{e(p["installCommand"])}</code></li>' for p in packages)
             s = s.replace('<div id="results"></div>', '<div id="results"></div><section><h2>Getting started</h2><p>These are local manifests, not a registered WinGet source. Review manifests before installing.</p><pre>' + e(setup) + '</pre><h2>All packages</h2><ul>' + (rows or '<li>No packages yet.</li>') + '</ul></section>')
         if name.endswith(".html"):
-            s = s.replace("</footer>", f"<p>{CATALOGUE_CREDIT}</p></footer>", 1)
+            if "</footer>" in s:
+                s = s.replace("</footer>", f"<p>{CATALOGUE_CREDIT}</p></footer>", 1)
+            else:
+                s = s.replace("</body>", f"<footer>{CATALOGUE_CREDIT}</footer></body>", 1)
         p.write_text(s, encoding="utf-8")
     sm = ET.parse(out / "sitemap.xml")
     ET.register_namespace("", SITEMAP_NS)
