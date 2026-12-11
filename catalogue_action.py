@@ -98,7 +98,11 @@ def generate(root, out, repository, ref, base):
                           "const command = pkg.installCommand || 'See package instructions';")
             s = s.replace('<span class="pkg-id">${highlightMatch(pkg.id, query)}</span>',
                           '<span class="pkg-id">${highlightMatch(pkg.id, query)}</span><p><a href="${escapeAttribute(pkg.page)}">Package details and versions</a></p>')
-            rows = "".join(f'<li><a href="{e(p["page"])}">{e(p["name"] or p["id"])}</a> — {e(p["version"])}</li>' for p in packages)
+            # Independent buckets should not advertise apps absent from their index.
+            s = re.sub(r"const EXAMPLE_SEARCHES = \[[\s\S]*?\n    \];", "const EXAMPLE_SEARCHES = [];", s, count=1)
+            s = s.replace("Start with a common package", "Browse this repository").replace("try a common search below", "browse all packages below")
+            s = s.replace("Search and install Windows Package Manager packages", "Search this independent WinGet manifest repository")
+            rows = "".join(f'<li><a href="{e(p["page"])}">{e(p["name"] or p["id"])}</a> — {e(p["version"])}<br><code>{e(p["installCommand"])}</code></li>' for p in packages)
             s = s.replace('<div id="results"></div>', '<div id="results"></div><section><h2>Getting started</h2><p>These are local manifests, not a registered WinGet source. Review manifests before installing.</p><pre>' + e(setup) + '</pre><h2>All packages</h2><ul>' + (rows or '<li>No packages yet.</li>') + '</ul></section>')
         p.write_text(s, encoding="utf-8")
     sm = ET.parse(out / "sitemap.xml")
