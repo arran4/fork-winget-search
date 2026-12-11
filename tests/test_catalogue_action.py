@@ -27,3 +27,10 @@ class CatalogueActionTests(unittest.TestCase):
             self.assertIn("InstallerSha256", (out / "packages/Example.Tool/1.0/index.html").read_text())
             self.assertIn("winget install --manifest", (out / "index.html").read_text())
             self.assertIn("packages/Example.Tool/2.0/", (out / "sitemap.xml").read_text())
+            for folder in (empty, out):
+                for page in folder.rglob("*.html"):
+                    with self.subTest(page=page):
+                        content = page.read_text()
+                        self.assertIn('href="https://github.com/arran4/fork-winget-search"', content)
+                        self.assertIn('href="https://github.com/arran4/fork-winget-search#deploy-your-catalogue"', content)
+                        self.assertIn('href="https://github.com/solrevdev/winget-search"', content)
