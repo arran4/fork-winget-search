@@ -1,0 +1,41 @@
+name: WinGet repository catalogue
+description: Generate a searchable static catalogue from a checked-out WinGet manifest collection
+inputs:
+  source:
+    description: Manifest directory relative to workspace
+    default: manifests
+  output:
+    description: Empty output directory relative to workspace
+    default: public
+  repository:
+    description: Source repository in owner/name form
+    default: ${{ github.repository }}
+  ref:
+    description: Source revision for manifest links
+    default: ${{ github.sha }}
+  base-url:
+    description: Public site URL including project subpath
+    default: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+    - shell: bash
+      env:
+        SOURCE: ${{ inputs.source }}
+        OUTPUT: ${{ inputs.output }}
+        REPOSITORY: ${{ inputs.repository }}
+        REF: ${{ inputs.ref }}
+        BASE: ${{ inputs.base-url }}
+      run: |
+        set -euo pipefail
+        root="$(realpath "$GITHUB_WORKSPACE/$SOURCE")"
+        out="$(realpath -m "$GITHUB_WORKSPACE/$OUTPUT")"
+        [[ "$root" == "$GITHUB_WORKSPACE/"* && "$out" == "$GITHUB_WORKSPACE/"* && "$out" != "$root" ]] || exit 1
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        python -m venv "$tmp/venv"
+        "$tmp/venv/bin/python" -m pip install -r "$GITHUB_ACTION_PATH/requirements.txt"
+        "$tmp/venv/bin/python" "$GITHUB_ACTION_PATH/catalogue_action.py" --manifests "$root" --output "$out" --repository "$REPOSITORY" --ref "$REF" --base-url "$BASE"

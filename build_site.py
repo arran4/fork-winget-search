@@ -62,13 +62,13 @@ def parse_timestamp(value):
     return result.astimezone(timezone.utc)
 
 
-def read_catalog(path):
+def read_catalog(path, allow_empty=False):
     catalog = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(catalog, dict) or not isinstance(catalog.get("metadata"), dict):
         raise ValueError("catalog must contain metadata and packages")
     packages = catalog.get("packages")
     total = catalog["metadata"].get("total")
-    if not isinstance(packages, list) or not packages:
+    if not isinstance(packages, list) or (not packages and not allow_empty):
         raise ValueError("catalog packages must be a nonempty array")
     if type(total) is not int or total != len(packages):
         raise ValueError("metadata.total must match the packages array length")
@@ -165,7 +165,7 @@ def build_sitemap(template, public_base_url, home_modified, agent_modified):
     return ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
 
 
-def build_site(source_dir, output_dir, packages_path=None, public_base_url=None):
+def build_site(source_dir, output_dir, packages_path=None, public_base_url=None, allow_empty=False):
     source_dir = Path(source_dir).resolve()
     output_dir = Path(output_dir).resolve()
     packages_path = Path(packages_path).resolve() if packages_path else source_dir / "packages.json"
@@ -175,7 +175,7 @@ def build_site(source_dir, output_dir, packages_path=None, public_base_url=None)
         config = json.loads((source_dir / "site_config.json").read_text(encoding="utf-8"))
         public_base_url = config["public_base_url"]
     public_base_url = normalize_public_base_url(public_base_url)
-    total, extracted_at = read_catalog(packages_path)
+    total, extracted_at = read_catalog(packages_path, allow_empty=allow_empty)
     index_source = (source_dir / "index.html").read_text(encoding="utf-8")
     canonical = re.search(r'<link\b[^>]*\brel="canonical"[^>]*\bhref="([^"]+)"', index_source)
     if canonical is None:

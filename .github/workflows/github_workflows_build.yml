@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
     build:
+        if: github.repository == 'solrevdev/winget-search'
         runs-on: ubuntu-latest
         steps:
             - name: Checkout this repo
